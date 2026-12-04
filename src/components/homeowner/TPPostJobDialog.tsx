@@ -17,6 +17,7 @@ import { formatPropertyLine } from '@/lib/format';
 import { categoryConfig, type CategoryQuestion } from '@/lib/jobCategoryQuestions';
 import { URGENCY_LABELS } from '@/components/trade-pilot/tones';
 import { createJob, updateJob, uploadJobFile, fetchProperties } from '@/lib/api/tpHomeowner';
+import { getAttribution, trackJobPosted } from '@/lib/tracking';
 import { requestedTradeLabel } from '@/lib/jobIntent';
 
 const MAX_FILES = 3;
@@ -208,6 +209,8 @@ const TPPostJobDialog = ({ open, onOpenChange, onPosted, prefill, job }: Props) 
       if (form.property) payload.property = form.property;
       else payload.postcode = form.postcode.trim().toUpperCase();
       if (form.category) payload.category = form.category;
+      // Where this job came from (campaign tags). Only on creation.
+      if (!isEdit) payload.attribution = getAttribution();
 
       // Always a full payload, never a diff: JobLeadWriteSerializer.validate() runs
       // on PATCH too, and it forces `trade` to 'other' and regenerates `title`
@@ -229,7 +232,8 @@ const TPPostJobDialog = ({ open, onOpenChange, onPosted, prefill, job }: Props) 
       }
       return res;
     },
-    onSuccess: () => {
+    onSuccess: (res: any) => {
+      if (!isEdit) trackJobPosted(res?.data?.id ?? res?.id, form.trade);
       queryClient.invalidateQueries({ queryKey: ['ho-jobs'] });
       toast.success(isEdit ? 'Job updated.' : 'Job posted — traders can now send you quotes.');
       reset();

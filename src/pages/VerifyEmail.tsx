@@ -3,13 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Mail, RefreshCw, ArrowLeft, Loader2 } from "lucide-react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { usePost } from "@/hooks/usePost";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/lib/toast";
 import { patchData } from "@/lib/api";
 import { readJobIntent } from "@/lib/jobIntent";
+import { trackTradeSignup } from "@/lib/tracking";
 
 const VerifyEmail = () => {
   const [params] = useSearchParams();
@@ -18,7 +19,8 @@ const VerifyEmail = () => {
   const { verifyEmail, setAuthUser } = useAuth();
 
   const pendingToken = useMemo(() => params.get("pending_token") || "", [params]);
-  const email = useMemo(() => params.get("email") || "", [params]);
+  const location = useLocation();
+  const email = (location.state as { email?: string } | null)?.email || params.get("email") || "";
 
   // verifyEmail goes through postAuth, which seeds the /me/ cache — without that
   // the user stays "logged out" to the app despite holding valid cookies, and
@@ -30,6 +32,8 @@ const VerifyEmail = () => {
       toast.success("Email verified! Welcome to TradePilot.");
       if (user?.user_type === "trade") {
         navigate("/trades-crm");
+        // Held until the address no longer carries the verification token.
+        trackTradeSignup(user.id);
         return;
       }
       // Came from the marketing site to get quotes — skip the 3-step wizard and

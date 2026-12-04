@@ -12,7 +12,7 @@ import { toast } from "@/lib/toast";
 import SocialSignInButtons from "@/components/auth/SocialSignInButtons";
 import { homePathFor } from "@/lib/socialAuth";
 import { useAuth } from "@/hooks/useAuth";
-import { intentFromParams, writeJobIntent, requestedTradeLabel } from "@/lib/jobIntent";
+import { intentFromParams, readJobIntent, writeJobIntent, requestedTradeLabel } from "@/lib/jobIntent";
 
 const CustomerRegistration = () => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -24,7 +24,11 @@ const CustomerRegistration = () => {
 
   // The marketing site links here as /join?postcode=RG1+1AA&trade=plumber.
   // Stash it now; the dashboard opens the job form with it after signup.
-  const intent = useMemo(() => intentFromParams(searchParams), [searchParams]);
+  // The postcode is moved out of the URL before render (see lib/tracking), so fall back to the stash.
+  const intent = useMemo(() => {
+    const fromUrl = intentFromParams(searchParams);
+    return fromUrl.postcode ? fromUrl : readJobIntent() ?? fromUrl;
+  }, [searchParams]);
   useEffect(() => {
     writeJobIntent(intent);
   }, [intent]);
@@ -96,7 +100,7 @@ const CustomerRegistration = () => {
           },
         } as any);
         const pending_token = res?.data?.pending_token;
-        navigate(`/verify-email?pending_token=${pending_token}&email=${encodeURIComponent(formData.email)}`);
+        navigate(`/verify-email?pending_token=${pending_token}`, { state: { email: formData.email } });
       } catch {
         // error handled in onError
       }

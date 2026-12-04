@@ -5,6 +5,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { UserbackProvider } from '@userback/react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { ThemeProvider } from './components/theme-provider';
+import { prepareEntry } from './lib/tracking';
+
+// Keep the campaign tags, and take the postcode out of the address bar, before anything renders.
+prepareEntry();
 
 const queryClient = new QueryClient({
   defaultOptions: {

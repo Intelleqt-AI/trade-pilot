@@ -18,6 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import { UK_LOCATIONS, LOCATION_POSTCODE } from '@/lib/ukLocations';
+import { getAttribution, trackTradeSignup } from '@/lib/tracking';
 
 const TradeRegistration = () => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -103,7 +104,8 @@ const TradeRegistration = () => {
   const submitSocialSignup = async (signup: SocialSignup) => {
     setSocialSubmitting(true);
     try {
-      await registerTradeWithSocial({
+      const created: any = await registerTradeWithSocial({
+        attribution: getAttribution(),
         signup_token: signup.signup_token,
         first_name: formData.firstName,
         last_name: formData.lastName,
@@ -120,6 +122,7 @@ const TradeRegistration = () => {
       });
       toast.success('Welcome to TradePilot!');
       navigate('/trades-crm');
+      trackTradeSignup(created?.data?.user?.id);
     } catch (err: any) {
       if (err?.response?.data?.errors?.signup_token) {
         clearSocialSignup();
@@ -189,10 +192,12 @@ const TradeRegistration = () => {
             has_insurance: formData.hasInsurance,
             has_license: formData.hasLicense,
             profile_description: formData.profileDescription,
+            attribution: getAttribution(),
           },
         } as any);
         const pending_token = res?.data?.pending_token;
-        navigate(`/verify-email?pending_token=${pending_token}&email=${encodeURIComponent(formData.email)}`);
+        // The email goes in router state, not the URL, so it is never part of a page address.
+        navigate(`/verify-email?pending_token=${pending_token}`, { state: { email: formData.email } });
       } catch {
         // error handled in onError
       }
@@ -614,7 +619,7 @@ const TradeRegistration = () => {
           <div className="absolute inset-0 bg-gray-900/40"></div>
           <div className="relative z-10 flex flex-col justify-center px-12 text-white">
             <div className="max-w-md mx-auto lg:mx-0">
-              <h1 className="text-3xl lg:text-4xl font-bold mb-6">Join the UK's leading trade network</h1>
+              <h1 className="text-3xl lg:text-4xl font-bold mb-6">Join Trade Pilot free</h1>
               <div className="space-y-4 mb-8">
                 <div className="flex items-center space-x-3">
                   <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">

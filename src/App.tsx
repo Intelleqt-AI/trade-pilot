@@ -19,6 +19,7 @@ import ResetPassword from './pages/ResetPassword';
 import Profile from './pages/Profile';
 import VerifyEmail from './pages/VerifyEmail';
 import NotFound from './pages/NotFound';
+import Tracking from '@/components/shared/Tracking';
 import TradeCRMLayout from './layouts/TradeCRMLayout';
 import Dashboard from './pages/trade-crm/Dashboard';
 import JobMarket from './pages/trade-crm/JobMarket';
@@ -47,6 +48,7 @@ const App = () => {
     <Toaster />
     <Sonner />
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Tracking />
         <Routes>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/dashboard" element={<Navigate to="/homeowner/dashboard" replace />} />

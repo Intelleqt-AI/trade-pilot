@@ -7,9 +7,15 @@
       content="vSXueVDLsQJAx-SzIHPQz7Zs9RyGFuQMMzq319nLQpo"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>
-      Find Local Tradespeople | Get 3 Quotes Instantly | TradePilot UK
-    </title>
+    <title>Trade Pilot</title>
+    <script>
+      // Set the right title before the app loads; src/components/shared/Tracking.tsx keeps it per route.
+      (function (path) {
+        if (path === "/trades/join" || path === "/trades/join/") document.title = "Join Trade Pilot as a Tradesperson";
+        else if (path === "/join" || path === "/join/" || path === "/dashboard" || path.indexOf("/homeowner") === 0)
+          document.title = "Get Quotes from Verified Local Trades | Trade Pilot";
+      })(location.pathname);
+    </script>
     <meta
       name="description"
       content="Find trusted local tradespeople instantly. Get 3 quotes in seconds from verified plumbers, electricians, builders. Better than Checkatrade. Free to use."
@@ -33,19 +39,7 @@
       type="image/jpeg"
     />
 
-    <!-- Google Analytics (Added as requested) -->
-    <script
-      async
-      src="https://www.googletagmanager.com/gtag/js?id=G-4VLKB52VYB"
-    ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
-      }
-      gtag("js", new Date());
-      gtag("config", "G-4VLKB52VYB");
-    </script>
+    <!-- Google Analytics and the Meta pixel are loaded from src/lib/tracking.ts, only after consent. -->
   </head>
 
   <body>
